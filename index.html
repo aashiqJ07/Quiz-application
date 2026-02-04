@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizKaro - Test Your Knowledge</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--light);
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #f72585, #4361ee, #4cc9f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.1rem;
+        }
+
+        .timer {
+            background: var(--warning);
+            color: var(--dark);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .timer span {
+            margin-left: 8px;
+        }
+
+        .quiz-container {
+            padding: 20px;
+        }
+
+        .question-container {
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+
+        .question-container:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: var(--box-shadow);
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            background: var(--primary);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .question-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--border-radius);
+            margin: 15px 0;
+            display: block;
+        }
+
+        .choices {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .choice {
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .choice:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .choice input[type="radio"] {
+            display: none;
+        }
+
+        .choice label {
+            display: block;
+            padding: 15px 20px;
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .choice label:before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .choice input[type="radio"]:checked+label {
+            background: rgba(67, 97, 238, 0.3);
+        }
+
+        .choice input[type="radio"]:checked+label:before {
+            border-color: var(--primary);
+            background: var(--primary);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.3);
+        }
+
+        .hint-btn {
+            background: transparent;
+            border: none;
+            color: var(--success);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .hint-btn:hover {
+            text-decoration: underline;
+        }
+
+        .hint-text {
+            margin-top: 10px;
+            padding: 10px 15px;
+            background: rgba(76, 201, 240, 0.1);
+            border-radius: var(--border-radius);
+            border-left: 3px solid var(--success);
+            display: none;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--light);
+            border: 2px solid var(--light);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .results-container {
+            padding: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .score-display {
+            font-size: 5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            background: linear-gradient(to right, #f72585, #4361ee, #4cc9f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .score-text {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        .feedback {
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .feedback-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            text-align: left;
+        }
+
+        .correct {
+            background: rgba(76, 201, 240, 0.1);
+            border-left: 4px solid var(--success);
+        }
+
+        .incorrect {
+            background: rgba(247, 37, 133, 0.1);
+            border-left: 4px solid var(--danger);
+        }
+
+        .feedback-question {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .feedback-answer {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>QuizKaro</h1>
+            <p class="subtitle">Test your knowledge with this interactive quiz</p>
+        </header>
+
+        <div class="stats-bar">
+            <div class="progress-container">
+                <span>Progress: <span id="progress-text">0/5</span></span>
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="timer">
+                <span>⏱️</span>
+                <span id="timer">10:00</span>
+            </div>
+        </div>
+
+        <div class="quiz-container" id="quiz-container">
+            <!-- Questions will be dynamically generated here -->
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="submit-btn">Submit Quiz</button>
+            <button class="btn btn-secondary" id="retake-btn" style="display: none;">Retake Quiz</button>
+        </div>
+
+        <div class="results-container" id="results-container">
+            <h2>Quiz Results</h2>
+            <div class="score-display" id="score-display">0/5</div>
+            <div class="score-text" id="score-text"></div>
+
+            <div class="feedback" id="feedback">
+                <!-- Feedback will be added here -->
+            </div>
+
+            <button class="btn btn-primary" id="restart-btn">Take Another Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Question bank with objects containing question, choices, correct answer, hint, and image
+        const questionBank = [
+            {
+                question: "Which programming language is primarily used for styling web pages?",
+                choices: ["JavaScript", "Python", "CSS", "HTML"],
+                correctAnswer: "CSS",
+                hint: "This language works alongside HTML to define styles.",
+                image: "https://images.unsplash.com/photo-1523437113738-bbd3cc89fb19?q=80&w=200"
+            },
+            {
+                question: "What does the 'DOM' stand for in web development?",
+                choices: ["Document Object Model", "Data Object Management", "Digital Output Method", "Display Object Module"],
+                correctAnswer: "Document Object Model",
+                hint: "It represents the structure of a web page.",
+                image: null
+            },
+            {
+                question: "Which CSS property is used to change the background color?",
+                choices: ["color", "bgcolor", "background-color", "background"],
+                correctAnswer: "background-color",
+                hint: "This property specifically controls the background color.",
+                image: null
+            },
+            {
+                question: "Which of the following is NOT a JavaScript framework?",
+                choices: ["React", "Vue", "Angular", "Flask"],
+                correctAnswer: "Flask",
+                hint: "Flask is a Python web framework.",
+                image: null
+            },
+            {
+                question: "What does API stand for?",
+                choices: ["Application Programming Interface", "Advanced Programming Instruction", "Automated Program Interaction", "Application Process Integration"],
+                correctAnswer: "Application Programming Interface",
+                hint: "It allows different software systems to communicate.",
+                image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=200"
+            },
+            {
+                "question": "What is the time complexity of a binary search algorithm?",
+                "choices": ["O(n)", "O(n log n)", "O(log n)", "O(1)"],
+                "correctAnswer": "O(log n)",
+                "hint": "Binary search halves the search space at each step",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "Which of these is NOT a valid time complexity?",
+                "choices": ["O(n!)", "O(2n)", "O(n log n)", "O(√n)"],
+                "correctAnswer": "O(2n)",
+                "hint": "Big O notation should represent growth rates without coefficients",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "What is the output of 5 + 3 * 2 in programming?",
+                "choices": ["16", "11", "10", "13"],
+                "correctAnswer": "11",
+                "hint": "Remember operator precedence rules",
+                "image": null,
+                "category": "Aptitude"
+            },
+            {
+                "question": "Which OOP principle allows objects of different types to be treated as objects of a common type?",
+                "choices": ["Encapsulation", "Abstraction", "Polymorphism", "Inheritance"],
+                "correctAnswer": "Polymorphism",
+                "hint": "Think about the Greek roots of the word",
+                "image": null,
+                "category": "OOP"
+            },
+            {
+                "question": "What does the 'FIFO' principle refer to?",
+                "choices": ["Trees", "Stacks", "Queues", "Heaps"],
+                "correctAnswer": "Queues",
+                "hint": "First-in, First-out",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "Which data structure uses LIFO principle?",
+                "choices": ["Queue", "Linked List", "Stack", "Tree"],
+                "correctAnswer": "Stack",
+                "hint": "Think of a stack of plates",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "What is the value of 25 % 7?",
+                "choices": ["3", "4", "5", "6"],
+                "correctAnswer": "4",
+                "hint": "Modulo gives the remainder after division",
+                "image": null,
+                "category": "Aptitude"
+            },
+            {
+                "question": "Which of these is a linear data structure?",
+                "choices": ["Tree", "Graph", "Array", "Hash Table"],
+                "correctAnswer": "Array",
+                "hint": "Linear structures have elements in sequential order",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "What is encapsulation in OOP?",
+                "choices": [
+                    "Hiding implementation details",
+                    "Creating new classes from existing ones",
+                    "Showing only essential features",
+                    "Using one interface for multiple forms"
+                ],
+                "correctAnswer": "Hiding implementation details",
+                "hint": "Think of capsules that hide their contents",
+                "image": null,
+                "category": "OOP"
+            },
+            {
+                "question": "What is the worst-case time complexity of QuickSort?",
+                "choices": ["O(n log n)", "O(n²)", "O(log n)", "O(n)"],
+                "correctAnswer": "O(n²)",
+                "hint": "Depends on pivot selection",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "Which of these is NOT a primitive data type in most languages?",
+                "choices": ["int", "float", "string", "boolean"],
+                "correctAnswer": "string",
+                "hint": "Strings are typically composed of characters",
+                "image": null,
+                "category": "Programming"
+            },
+            {
+                "question": "What is 15 in binary?",
+                "choices": ["1110", "1111", "1101", "1011"],
+                "correctAnswer": "1111",
+                "hint": "8+4+2+1 = 15",
+                "image": null,
+                "category": "Aptitude"
+            },
+            {
+                "question": "Which traversal visits root node last?",
+                "choices": ["Pre-order", "In-order", "Post-order", "Level-order"],
+                "correctAnswer": "Post-order",
+                "hint": "Left-Right-Root order",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "What is the main purpose of a constructor?",
+                "choices": [
+                    "To destroy objects",
+                    "To initialize objects",
+                    "To allocate memory",
+                    "To deallocate memory"
+                ],
+                "correctAnswer": "To initialize objects",
+                "hint": "It's called when an object is created",
+                "image": null,
+                "category": "OOP"
+            },
+            {
+                "question": "Which of these is a divide and conquer algorithm?",
+                "choices": ["Bubble Sort", "Merge Sort", "Insertion Sort", "Selection Sort"],
+                "correctAnswer": "Merge Sort",
+                "hint": "Splits the problem into subproblems recursively",
+                "image": null,
+                "category": "DSA"
+            }, {
+                "question": "In a max-heap, where is the largest element?",
+                "choices": ["Leftmost leaf", "Rightmost leaf", "Root", "Any leaf node"],
+                "correctAnswer": "Root",
+                "hint": "Heap property maintains max at root",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "What is the value of 3 << 2 in bit manipulation?",
+                "choices": ["6", "9", "12", "15"],
+                "correctAnswer": "12",
+                "hint": "Left shift is equivalent to multiplication by 4",
+                "image": null,
+                "category": "Programming"
+            },
+            {
+                "question": "Which OOP concept is implemented using 'extends' keyword in Java?",
+                "choices": ["Encapsulation", "Polymorphism", "Inheritance", "Abstraction"],
+                "correctAnswer": "Inheritance",
+                "hint": "Creating child classes from parent classes",
+                "image": null,
+                "category": "OOP"
+            },
+            {
+                "question": "What is the space complexity of a recursive Fibonacci implementation?",
+                "choices": ["O(1)", "O(n)", "O(log n)", "O(2^n)"],
+                "correctAnswer": "O(n)",
+                "hint": "Maximum depth of recursion stack",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "Which data structure is best for implementing an LRU Cache?",
+                "choices": ["Array", "Queue", "Linked List", "Hash Map + Doubly Linked List"],
+                "correctAnswer": "Hash Map + Doubly Linked List",
+                "hint": "Requires fast lookups and order maintenance",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "What is the output of: print(7//2 in Python?",
+                "choices": ["3.5", "3", "4", "Error"],
+                "correctAnswer": "3",
+                "hint": "Integer division truncates decimal part",
+                "image": null,
+                "category": "Programming"
+            },
+            {
+                "question": "Which sorting algorithm has O(n) best-case time complexity?",
+                "choices": ["Merge Sort", "Bubble Sort", "Insertion Sort", "Quick Sort"],
+                "correctAnswer": "Insertion Sort",
+                "hint": "Efficient for nearly sorted data",
+                "image": null,
+                "category": "DSA"
+            },
+            {
+                "question": "What is abstraction in OOP?",
+                "choices": [
+                    "Hiding internal details",
+                    "Showing only essential features",
+                    "Reusing existing code",
+                    "One name multiple forms"
+                ],
+                "correctAnswer": "Showing only essential features",
+                "hint": "Focuses on what an object does rather than how",
+                "image": null,
+                "category": "OOP"
+            },
+            {
+                "question": "Which of these is NOT a valid variable name?",
+                "choices": ["_temp", "2ndValue", "total_count", "MAX_SIZE"],
+                "correctAnswer": "2ndValue",
+                "hint": "Variable names cannot start with numbers",
+                "image": null,
+                "category": "Programming"
+            },
+            {
+                "question": "What is the primary purpose of recursion in programming?",
+                "choices": [
+                    "To reduce code readability",
+                    "To solve problems by breaking them into smaller identical problems",
+                    "To increase execution speed",
+                    "To prevent function calls"
+                ],
+                "correctAnswer": "To solve problems by breaking them into smaller identical problems",
+                "hint": "Think of problems like tree traversals or factorial calculations",
+                "image": null,
+                "category": "Programming Concepts"
+            }
+        ];
+
+        // DOM elements
+        const quizContainer = document.getElementById('quiz-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const retakeBtn = document.getElementById('retake-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreText = document.getElementById('score-text');
+        const feedbackContainer = document.getElementById('feedback');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const timerDisplay = document.getElementById('timer');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Quiz state
+        let userAnswers = [];
+        let timeLeft = 60; // 60 seconds timer
+        let timerInterval;
+
+        // Initialize the quiz
+        function initQuiz() {
+            userAnswers = Array(questionBank.length).fill(null);
+            generateQuiz();
+            startTimer();
+        }
+
+        // Generate quiz questions dynamically
+        function generateQuiz() {
+            quizContainer.innerHTML = '';
+
+            questionBank.forEach((question, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-container';
+                questionElement.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-number">${index + 1}</div>
+                        <div class="question-text">${question.question}</div>
+                    </div>
+                    ${question.image ? `<img src="${question.image}" alt="Question image" class="question-image">` : ''}
+                    <ul class="choices">
+                        ${question.choices.map((choice, choiceIndex) => `
+                            <li class="choice">
+                                <input type="radio" name="question${index}" id="q${index}c${choiceIndex}" value="${choice}">
+                                <label for="q${index}c${choiceIndex}">${choice}</label>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <button class="hint-btn" onclick="toggleHint(${index})">💡 Show Hint</button>
+                    <div class="hint-text" id="hint${index}">${question.hint}</div>
+                `;
+
+                quizContainer.appendChild(questionElement);
+
+                // Add event listeners to choices
+                question.choices.forEach((choice, choiceIndex) => {
+                    const radioBtn = document.getElementById(`q${index}c${choiceIndex}`);
+                    radioBtn.addEventListener('change', () => {
+                        userAnswers[index] = choice;
+                        updateProgress();
+                    });
+                });
+            });
+
+            updateProgress();
+        }
+
+        // Toggle hint visibility
+        function toggleHint(index) {
+            const hint = document.getElementById(`hint${index}`);
+            hint.style.display = hint.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Update progress bar and text
+        function updateProgress() {
+            const answered = userAnswers.filter(answer => answer !== null).length;
+            const total = questionBank.length;
+            const progressPercent = (answered / total) * 100;
+
+            progressText.textContent = `${answered}/${total}`;
+            progressBar.style.width = `${progressPercent}%`;
+        }
+
+        // Start the quiz timer
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 1000;
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 1000);
+            const seconds = timeLeft % 1000;
+            timerDisplay.textContent = `${seconds.toString().padStart(2, '0')}`;
+
+            if (timeLeft <= 10) {
+                timerDisplay.style.color = '#f72585';
+            } else {
+                timerDisplay.style.color = 'inherit';
+            }
+        }
+
+        // Calculate score and show results
+        function submitQuiz() {
+            clearInterval(timerInterval);
+
+            let score = 0;
+            const feedbackItems = [];
+
+            questionBank.forEach((question, index) => {
+                if (userAnswers[index] === question.correctAnswer) {
+                    score++;
+                }
+
+                feedbackItems.push({
+                    question: question.question,
+                    userAnswer: userAnswers[index] || 'Not answered',
+                    correctAnswer: question.correctAnswer,
+                    isCorrect: userAnswers[index] === question.correctAnswer
+                });
+            });
+
+            // Display results
+            scoreDisplay.textContent = `${score}/${questionBank.length}`;
+            scoreText.textContent = `You scored ${score} out of ${questionBank.length} questions correctly!`;
+
+            // Generate feedback
+            feedbackContainer.innerHTML = '';
+            feedbackItems.forEach((item, index) => {
+                const feedbackItem = document.createElement('div');
+                feedbackItem.className = `feedback-item ${item.isCorrect ? 'correct' : 'incorrect'}`;
+                feedbackItem.innerHTML = `
+                    <div class="feedback-question">${index + 1}. ${item.question}</div>
+                    <div>Your answer: ${item.userAnswer}</div>
+                    ${!item.isCorrect ? `<div class="feedback-answer">Correct answer: ${item.correctAnswer}</div>` : ''}
+                `;
+                feedbackContainer.appendChild(feedbackItem);
+            });
+
+            // Hide quiz and show results
+            quizContainer.style.display = 'none';
+            document.querySelector('.stats-bar').style.display = 'none';
+            submitBtn.style.display = 'none';
+            retakeBtn.style.display = 'inline-flex';
+            resultsContainer.style.display = 'block';
+        }
+
+        // Reset the quiz
+        function resetQuiz() {
+            userAnswers = Array(questionBank.length).fill(null);
+            quizContainer.style.display = 'block';
+            document.querySelector('.stats-bar').style.display = 'flex';
+            submitBtn.style.display = 'block';
+            retakeBtn.style.display = 'none';
+            resultsContainer.style.display = 'none';
+
+            initQuiz();
+        }
+
+        // Event listeners
+        submitBtn.addEventListener('click', submitQuiz);
+        retakeBtn.addEventListener('click', resetQuiz);
+        restartBtn.addEventListener('click', resetQuiz);
+
+        // Initialize the quiz
+        initQuiz();
+    </script>
+</body>
+
+</html>
